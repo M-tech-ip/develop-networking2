@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人物メモ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE8;
+    --border: #E2DFD6;
+    --border2: #CCC8BC;
+    --text: #1A1916;
+    --text2: #6B6860;
+    --text3: #A8A59E;
+    --accent: #2D5A3D;
+    --accent-light: #EAF1EC;
+    --accent-text: #1A3D27;
+    --danger: #8B2020;
+    --danger-light: #F5E8E8;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Noto Sans JP', sans-serif;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .layout {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  header span {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 3px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    transition: border-color 0.15s, background 0.15s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.6;
+  }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+  .tag-btn {
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 12px;
+    font-family: var(--sans);
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+
+  .tag-btn.selected {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 500;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .status {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    display: none;
+  }
+  .status.success { background: var(--accent-light); color: var(--accent-text); display: block; border: 1px solid #B8D4BF; }
+  .status.error { background: var(--danger-light); color: var(--danger); display: block; border: 1px solid #E8C0C0; }
+
+  .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search-row input { flex: 1; }
+
+  .btn-ghost {
+    padding: 9px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text);
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-ghost:active { transform: scale(0.98); }
+
+  .ai-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.7;
+    min-height: 56px;
+  }
+
+  .ai-box strong { color: var(--text); font-weight: 700; }
+
+  .person-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color 0.15s;
+  }
+
+  .person-card:hover { border-color: var(--border2); }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-text);
+    flex-shrink: 0;
+    border: 1px solid #B8D4BF;
+  }
+
+  .card-body { flex: 1; min-width: 0; }
+  .card-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .card-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .card-looks { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .card-memo { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+
+  .chip {
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    background: var(--bg);
+  }
+
+  .btn-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 18px;
+    padding: 2px 4px;
+    transition: color 0.15s;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .btn-del:hover { color: var(--danger); }
+
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text3);
+    font-size: 13px;
+  }
+
+  .count-badge {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 1px 7px;
+    color: var(--text2);
+    margin-left: 4px;
+  }
+
+  .section-hint {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .loading { animation: pulse 1.4s infinite; }
+
+  .btn-sheets {
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius);
+    border: 1px solid #B8D4BF;
+    background: var(--accent-light);
+    color: var(--accent-text);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-sheets:hover { opacity: 0.85; }
+  .btn-sheets:active { transform: scale(0.98); }
+  .btn-sheets:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .info-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.75;
+  }
+  .info-box strong { color: var(--text); font-weight: 700; }
+  .info-box code {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--accent-text);
+  }
+  .step-num {
+    display: inline-flex;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: center;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+  .step { display: flex; align-items: flex-start; margin-bottom: 10px; gap: 4px; }
+  .step:last-child { margin-bottom: 0; }
+
+  .connected-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--accent-light);
+    border: 1px solid #B8D4BF;
+    color: var(--accent-text);
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .disconnected-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <header>
+    <h1>人物メモ</h1>
+    <span id="header-count"></span>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('add')">＋ 追加</button>
+    <button class="tab" onclick="switchTab('search')">🔍 検索</button>
+    <button class="tab" onclick="switchTab('settings')">⚙ 設定</button>
+  </div>
+  <a id="sheet-link" target="_blank" rel="noopener" style="display:block;width:100%;text-align:center;padding:10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--accent-light);color:var(--accent-text);font-family:var(--sans);font-size:14px;font-weight:700;text-decoration:none;margin-bottom:20px;">📊 スプレッドシートを開く</a>
+
+  <!-- 追加 -->
+  <div id="tab-add" class="section active">
+    <div class="card">
+      <div class="field-row">
+        <div>
+          <label>氏名</label>
+          <input type="text" id="f-name" placeholder="山田 太郎">
+        </div>
+        <div>
+          <label>出会った日</label>
+          <input type="date" id="f-met-date">
+        </div>
+      </div>
+      <div class="field">
+        <label>出会った場所</label>
+        <input type="text" id="f-place" placeholder="〇〇セミナー、渋谷のカフェ">
+      </div>
+      <div class="field">
+        <label>外見の特徴</label>
+        <input type="text" id="f-looks" placeholder="眼鏡、短髪、背が高い、赤いジャケット">
+      </div>
+      <div class="field">
+        <label>印象・雰囲気</label>
+        <div class="tag-row" id="vibes">
+          <button class="tag-btn" onclick="toggleTag(this)">明るい</button>
+          <button class="tag-btn" onclick="toggleTag(this)">落ち着いた</button>
+          <button class="tag-btn" onclick="toggleTag(this)">話し好き</button>
+          <button class="tag-btn" onclick="toggleTag(this)">真面目</button>
+          <button class="tag-btn" onclick="toggleTag(this)">ユニーク</button>
+          <button class="tag-btn" onclick="toggleTag(this)">エネルギッシュ</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>職業・肩書き</label>
+        <input type="text" id="f-job" placeholder="デザイナー、〇〇社 営業部長">
+      </div>
+      <div class="field">
+        <label>会話・共通の話題</label>
+        <textarea id="f-memo" placeholder="AI活用の話で盛り上がった。趣味は登山。名古屋出身とのこと。"></textarea>
+      </div>
+    </div>
+    <button class="btn-sheets" id="btn-sheets-save" onclick="saveToSheets()">📊 保存する</button>
+    <div class="status" id="add-status"></div>
+  </div>
+
+  <!-- 検索 -->
+  <div id="tab-search" class="section">
+    <p class="section-hint">覚えている特徴を自由に入力してください。AIが誰か特定します。</p>
+    <div class="search-row">
+      <input type="text" id="s-query" placeholder="眼鏡、背が高い、AIの話をした人" onkeydown="if(event.key==='Enter')searchPerson()">
+      <button class="btn-ghost" onclick="searchPerson()">✦ 探す</button>
+    </div>
+    <div class="ai-box" id="ai-result">特徴を入力して「探す」を押してください。</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--text3)">※ AI検索にはAnthropicのAPIキーが必要です（設定タブで入力）。</div>
+  </div>
+
+  <!-- 設定 -->
+  <div id="tab-settings" class="section">
+    <div id="sheets-badge" class="disconnected-badge">● スプレッドシート未連携</div>
+
+    <div class="field" style="margin-bottom:14px">
+      <label>スプレッドシートID</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="sheet-id-input" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms" style="flex:1;font-family:var(--mono);font-size:12px" oninput="saveSheetId()">
+        <button class="btn-ghost" onclick="saveSheetId()">保存</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>Google スプレッドシート連携の手順</strong>
+      <br><br>
+      <div class="step"><span class="step-num">1</span><div>Googleスプレッドシートを新規作成し、1行目（A〜H列）に次のヘッダーを入力：<br><code>登録日 | 氏名 | 出会った日 | 出会った場所 | 外見の特徴 | 印象タグ | 職業 | 会話メモ</code></div></div>
+      <div class="step"><span class="step-num">2</span><div>メニュー「拡張機能 → Apps Script」を開き、下のスクリプトを貼り付けて保存</div></div>
+      <div class="step"><span class="step-num">3</span><div>「デプロイ → 新しいデプロイ」→ 種類「ウェブアプリ」→ アクセス「Googleアカウントを持つ全員」で公開</div></div>
+      <div class="step"><span class="step-num">4</span><div>表示されたウェブアプリURLを下の欄に貼り付けて保存</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <label>Apps Script コード（コピーして貼り付け）</label>
+      <textarea id="gas-code" readonly style="font-family:var(--mono);font-size:11px;min-height:120px;background:var(--surface2);color:var(--text2);margin-top:6px">function doGet(e) {
+  var p = e.parameter;
+
+  if (p.action === 'read') {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var rows = sheet.getDataRange().getValues();
+    return ContentService
+      .createTextOutput(JSON.stringify({status:'ok', data: rows}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  try {
+    if (p.regDate) {
+      var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+      sheet.appendRow([p.regDate||'', p.name||'', p.metDate||'', p.place||'', p.looks||'', p.tags||'', p.job||'', p.memo||'']);
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({status:'ok'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({status:'error', message:err.message}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</textarea>
+      <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="copyGasCode()">コードをコピー</button>
+    </div>
+
+    <div class="field">
+      <label>ウェブアプリURL</label>
+      <input type="text" id="gas-url" placeholder="https://script.google.com/macros/s/..." oninput="saveGasUrl()">
+    </div>
+    <div class="field">
+      <label>Anthropic APIキー（AI検索機能用）</label>
+      <input type="text" id="api-key" placeholder="sk-ant-..." style="font-family:var(--mono);font-size:12px" oninput="saveApiKey()">
+    </div>
+    <div class="status" id="settings-status"></div>
+  </div>
+</div>
+
+<script>
+
+let apiKey = localStorage.getItem('pm_apikey') || '';
+let gasUrl = localStorage.getItem('pm_gasurl') || '';
+let sheetId = localStorage.getItem('sheet_id') || '';
+
+const TABS = ['add','search','settings'];
+
+function updateSheetLink() {
+  const a = document.getElementById('sheet-link');
+  if (!a) return;
+  const sid = localStorage.getItem('sheet_id') || '';
+  if (sid) {
+    a.href = 'https://docs.google.com/spreadsheets/d/' + sid;
+    a.onclick = null;
+  } else {
+    a.removeAttribute('href');
+    a.onclick = (e) => { e.preventDefault(); alert('設定タブでスプレッドシートIDを入力してください'); };
+  }
+}
+
+function openSheet() {
+  if (!sheetId) {
+    alert('設定タブでスプレッドシートIDを入力してください');
+    return;
+  }
+  location.href = 'https://docs.google.com/spreadsheets/d/' + sheetId;
+}
+
+function init() {
+  if (apiKey) document.getElementById('api-key').value = apiKey;
+  if (gasUrl) document.getElementById('gas-url').value = gasUrl;
+  const el = document.getElementById('sheet-id-input');
+  if (el && sheetId) el.value = sheetId;
+  updateSheetLink();
+  updateSheetsBadge();
+}
+
+function switchTab(name) {
+  TABS.forEach((n, i) => {
+    document.getElementById('tab-' + n).classList.toggle('active', n === name);
+    document.querySelectorAll('.tab')[i].classList.toggle('active', n === name);
+  });
+}
+
+function updateSheetsBadge() {
+  const badge = document.getElementById('sheets-badge');
+  if (gasUrl) {
+    badge.className = 'connected-badge';
+    badge.textContent = '✓ スプレッドシート連携済み';
+  } else {
+    badge.className = 'disconnected-badge';
+    badge.textContent = '● スプレッドシート未連携';
+  }
+  const sheetsBtn = document.getElementById('btn-sheets-save');
+  if (sheetsBtn) sheetsBtn.disabled = !gasUrl;
+}
+
+function saveSheetId() {
+  sheetId = document.getElementById('sheet-id-input').value.trim();
+  localStorage.setItem('sheet_id', sheetId);
+  updateSheetsBadge();
+  updateSheetLink();
+}
+
+function saveGasUrl() {
+  gasUrl = document.getElementById('gas-url').value.trim();
+  localStorage.setItem('pm_gasurl', gasUrl);
+  updateSheetsBadge();
+  updateSheetLink();
+}
+
+function copyGasCode() {
+  const code = document.getElementById('gas-code').value;
+  navigator.clipboard.writeText(code).then(() => {
+    showStatus('settings-status', '✓ コードをコピーしました', 'success');
+  });
+}
+
+function toggleTag(el) { el.classList.toggle('selected'); }
+
+function getSelectedTags() {
+  return [...document.querySelectorAll('#vibes .tag-btn.selected')].map(b => b.textContent);
+}
+
+function collectForm() {
+  return {
+    id: Date.now(),
+    regDate: new Date().toISOString().slice(0, 10),
+    name: document.getElementById('f-name').value.trim(),
+    metDate: document.getElementById('f-met-date').value,
+    place: document.getElementById('f-place').value.trim(),
+    looks: document.getElementById('f-looks').value.trim(),
+    job: document.getElementById('f-job').value.trim(),
+    memo: document.getElementById('f-memo').value.trim(),
+    tags: getSelectedTags()
+  };
+}
+
+function clearForm() {
+  ['f-name','f-looks','f-job','f-memo','f-place'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-met-date').value = '';
+  document.querySelectorAll('#vibes .tag-btn').forEach(b => b.classList.remove('selected'));
+}
+
+function validate(p) {
+  if (!p.name && !p.looks && !p.memo && !p.place) {
+    showStatus('add-status', '名前か特徴を入力してください', 'error');
+    return false;
+  }
+  return true;
+}
+
+function initials(name) {
+  if (!name) return '?';
+  const parts = name.trim().split(/[\s　]+/);
+  return parts.length >= 2 ? parts[0][0] + parts[1][0] : name.slice(0, 2);
+}
+
+function updateCounts() {
+  document.getElementById('header-count').textContent = '';
+}
+
+
+
+async function saveToSheets() {
+  const p = collectForm();
+  if (!validate(p)) return;
+  if (!gasUrl) {
+    showStatus('add-status', '設定タブでウェブアプリURLを入力してください', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('btn-sheets-save');
+  btn.disabled = true;
+  btn.textContent = '⏳ 保存中…';
+
+  try {
+    // Imageタグ方式でGASにデータを送る（fetchのリダイレクト問題を回避）
+    const params = new URLSearchParams();
+    params.append('regDate', p.regDate);
+    params.append('name', p.name);
+    params.append('metDate', p.metDate);
+    params.append('place', p.place);
+    params.append('looks', p.looks);
+    params.append('tags', p.tags.join('・'));
+    params.append('job', p.job);
+    params.append('memo', p.memo);
+    const url = gasUrl + '?' + params.toString();
+    // Imageタグ方式（リダイレクト問題を回避）
+    await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = img.onerror = resolve;
+      img.src = url;
+    });
+    clearForm();
+    showStatus('add-status', '✓ スプレッドシートに保存しました！', 'success');
+  } catch(e) {
+    showStatus('add-status', 'エラー: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📊 保存する';
+    updateSheetsBadge();
+  }
+}
+
+function showStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'status ' + type;
+  if (type === 'success') setTimeout(() => el.className = 'status', 2800);
+}
+
+function saveApiKey() {
+  apiKey = document.getElementById('api-key').value.trim();
+  localStorage.setItem('pm_apikey', apiKey);
+}
+
+async function searchPerson() {
+  const query = document.getElementById('s-query').value.trim();
+  const box = document.getElementById('ai-result');
+
+  if (!query) return;
+  if (!apiKey) {
+    box.textContent = 'APIキーを入力してください（設定タブ）。';
+    return;
+  }
+  if (!gasUrl) {
+    box.textContent = '設定タブでウェブアプリURLを入力してください。';
+    return;
+  }
+
+  box.innerHTML = '<span class="loading">スプレッドシートを読み込み中…</span>';
+
+  let dataStr = '';
+  try {
+    const readData = await new Promise((resolve, reject) => {
+      const cbName = 'cb_' + Date.now();
+      const script = document.createElement('script');
+      window[cbName] = (data) => {
+        delete window[cbName];
+        document.body.removeChild(script);
+        resolve(data);
+      };
+      script.onerror = () => reject(new Error('読み込み失敗'));
+      script.src = gasUrl + '?action=read&callback=' + cbName;
+      document.body.appendChild(script);
+    });
+    if (readData.status === 'ok' && readData.data && readData.data.length > 1) {
+      dataStr = readData.data.slice(1).map((r, i) =>
+        `[${i}] 氏名:${r[1]||'不明'} 出会った日:${r[2]||'-'} 場所:${r[3]||'-'} 外見:${r[4]||'-'} 印象:${r[5]||'-'} 職業:${r[6]||'-'} メモ:${r[7]||'-'}`
+      ).join('\n');
+    }
+  } catch(e) {
+    box.textContent = 'スプレッドシートの読み込みに失敗しました: ' + e.message;
+    return;
+  }
+
+  if (!dataStr) {
+    box.textContent = 'スプレッドシートにデータがありません。';
+    return;
+  }
+
+  box.innerHTML = '<span class="loading">AIが検索中…</span>';
+
+  const prompt = `以下は登録された人物リストです。\n\n${dataStr}\n\nユーザーが「${query}」という特徴で人を探しています。最も一致する人物を特定し、氏名と一致する理由を簡潔に日本語で答えてください。完全に一致する人がいない場合は「見つかりませんでした」と答えてください。`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 512,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content?.map(c => c.text || '').join('') || '応答を取得できませんでした。';
+    box.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  } catch(e) {
+    box.textContent = 'エラー: ' + e.message;
+  }
+}
+
+
+
+init();
+</script>
+</body>
+</html>
